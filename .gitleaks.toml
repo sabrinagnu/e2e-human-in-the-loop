@@ -1,0 +1,12 @@
+title = "gitleaks config — e2e-human-in-the-loop"
+
+# Extends the default gitleaks ruleset instead of replacing it.
+[extend]
+useDefault = true
+
+# Fake secrets planted on purpose by the tests.
+[allowlist]
+description = "Test fixtures: fake secrets generated on purpose."
+paths = [
+  '''tests/fixtures/.*''',
+]

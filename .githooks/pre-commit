@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# pre-commit — checks the staged files before a commit: secrets (gitleaks), a level 1
+# heading in .md files, shell and Python syntax, and AGENTS.md in sync with its copies.
+# Installed by scripts/install-hooks.sh
+
+ERRORS=0
+STAGED=$(git diff --cached --name-only --diff-filter=ACM)
+
+# Secrets. Locally this only warns if gitleaks is missing; the CI job `secrets_scan` always runs.
+if command -v gitleaks >/dev/null 2>&1; then
+    if ! gitleaks git --staged --redact --no-banner; then
+        echo "ERROR: gitleaks found possible secrets in the staged files (see above)."
+        ERRORS=$((ERRORS + 1))
+    fi
+else
+    echo "WARN: gitleaks is not installed — local secrets scan skipped."
+    echo "      Install it with: brew install gitleaks   (CI runs it anyway)"
+fi
+
+# Agent context: AGENTS.md is the only source; CLAUDE.md and GEMINI.md are generated.
+if echo "$STAGED" | grep -qE "^(AGENTS|CLAUDE|GEMINI)\.md$"; then
+    if [ -f scripts/sync_agent_context.py ] && ! python3 scripts/sync_agent_context.py --check; then
+        echo "ERROR: agent context out of sync. Run: python3 scripts/sync_agent_context.py"
+        ERRORS=$((ERRORS + 1))
+    fi
+fi
+
+for file in $STAGED; do
+    [ -f "$file" ] || continue
+    case "$file" in
+        *.md)
+            if ! grep -qE "^# .+" "$file"; then
+                echo "ERROR: $file — missing level 1 heading (# Title)"
+                ERRORS=$((ERRORS + 1))
+            fi
+            ;;
+        *.sh)
+            if ! bash -n "$file" 2>/dev/null; then
+                echo "ERROR: $file — bash syntax error:"
+                bash -n "$file"
+                ERRORS=$((ERRORS + 1))
+            fi
+            ;;
+        *.py)
+            if ! python3 -m py_compile "$file" 2>/dev/null; then
+                echo "ERROR: $file — Python syntax error:"
+                python3 -m py_compile "$file"
+                ERRORS=$((ERRORS + 1))
+            fi
+            ;;
+    esac
+done
+
+if [ "$ERRORS" -gt 0 ]; then
+    echo ""
+    echo "pre-commit: $ERRORS error(s). Commit aborted."
+    exit 1
+fi
+exit 0

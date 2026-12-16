@@ -1,0 +1,66 @@
+<!-- GENERATED from AGENTS.md — DO NOT EDIT BY HAND.
+     Edit AGENTS.md and run: python3 scripts/sync_agent_context.py -->
+
+# AGENTS.md — e2e-human-in-the-loop
+
+Instructions for any AI working in this repository. This is the **only editable source**:
+`CLAUDE.md` and `GEMINI.md` are generated with `python3 scripts/sync_agent_context.py`.
+
+## What this is
+
+A way to test web applications end to end: the AI runs the tests and gathers the evidence; a person
+decides what to test, verifies it and approves. It includes a Playwright example to build on. The
+person using it may not know how to code: explain things in plain language, in their language.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm install` | Installs everything needed |
+| `npm run demo` | Runs the demo without a window |
+| `npm run demo:watch` | Runs the demo in a visible browser |
+| `npx playwright test demo/<file>.spec.js --project=chrome` | Runs a single test file |
+| `npm run report` | Opens the report; it stays up until Ctrl+C |
+
+`npm run demo` ends with **1 passed and 1 failed on purpose**. Do not "fix" that failure.
+
+## How to create a test
+
+1. **Agree on the cases with the person before writing code.** Propose a short list that includes at
+   least one case that must be rejected, and ask what is missing.
+2. Create `demo/<name>.spec.js` using `step` from `demo/narrator.js`. Follow `demo/checkout.spec.js`.
+3. Find elements the way a person does: `getByRole`, `getByLabel`, `getByPlaceholder`, `getByText`.
+4. Check results with `expect`. Do not use fixed waits: Playwright already waits.
+5. Run the test and look at the screenshots before you call it good.
+6. Confirm that the test **can fail**: change an expected value, see it turn red, then restore it.
+7. Prove that it is stable: run it with `--repeat-each=10`. If it fails even once, find the cause; do not
+   add retries or waits to hide it.
+8. Leave the script ready to run **without AI**. The same file must take the same steps every time.
+
+## Human in the loop
+
+- **You run the tests; a person approves.** Never say something is approved: say which cases passed.
+- Always report what you simulated, what you could not test, and any data you created or changed.
+- If a test fails, show the real error. Do not loosen the check to make it pass.
+- Finish with the main case the person should repeat by hand, with the exact steps.
+- Report with `docs/review-template.md`. Leave the human review empty: only the person fills it in.
+
+## Safety
+
+- Work only in test environments. If the address looks like production, stop and ask.
+- Credentials go in environment variables, never in code or in a commit.
+- Mask personal data in screenshots with `mask`. The video, the trace and the report are not masked:
+  warn the person before they share them.
+- Do not publish or send evidence without permission.
+
+## Before proposing a change
+
+```bash
+bash scripts/ecosystem-audit.sh
+pytest tests/
+python3 scripts/sync_agent_context.py --check
+npm run demo
+```
+
+Commit messages follow `[TAG] scope: Description`, with `ADD`, `FIX`, `REF`, `MOV`, `REM` or `IMP`.
+For a release, update `VERSION`, `plugin.json`, `package.json` and `CHANGELOG.md`.

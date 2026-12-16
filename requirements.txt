@@ -1,0 +1,3 @@
+# scripts/ only uses the Python standard library.
+# The only development dependency, to run the gates in tests/:
+pytest

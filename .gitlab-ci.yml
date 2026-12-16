@@ -1,0 +1,67 @@
+---
+# Checks the repository (structure, syntax, secrets), runs the gates and runs the demo.
+
+default:
+  image: python:3.13-slim
+
+# Without this block GitLab runs "push" pipelines even on branches with an open
+# merge request, and check_mr_title would never run.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages:
+  - validate
+  - test
+
+validate:
+  stage: validate
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq bash >/dev/null
+  script:
+    - bash scripts/ecosystem-audit.sh
+
+# Scans the whole tree and fails the pipeline if it finds a credential.
+secrets_scan:
+  stage: validate
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
+  script:
+    - gitleaks dir . --no-banner --redact --exit-code 1
+
+test:
+  stage: test
+  before_script:
+    - pip install --quiet -r requirements.txt
+  script:
+    - pytest tests/ -q
+
+# Runs the whole demo. In CI the second case is expected to fail (see demo/checkout.spec.js).
+demo:
+  stage: test
+  image: node:22-bookworm
+  before_script:
+    - npm ci
+    - npx playwright install --with-deps chrome
+  script:
+    - npm run demo
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - playwright-report/
+
+check_mr_title:
+  stage: validate
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - |
+      if ! echo "$CI_MERGE_REQUEST_TITLE" | grep -Eq "^\[(ADD|FIX|REF|MOV|REM|IMP)\] [a-zA-Z0-9/_-]+: .+"; then
+        echo "❌ The merge request title '$CI_MERGE_REQUEST_TITLE' does not follow the format."
+        echo "Expected: [TAG] scope: description  (tags: ADD, FIX, REF, MOV, REM, IMP)"
+        exit 1
+      fi
+      echo "✅ Valid merge request title."

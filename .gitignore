@@ -1,0 +1,20 @@
+# Playwright
+node_modules/
+playwright-report/
+test-results/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Audit output
+ecosystem_audit_*.xml
+
+# Local credentials
+.env
+
+# OS / editors
+.DS_Store
+*.swp
