@@ -1,7 +1,14 @@
 const { test: base, expect } = require("@playwright/test");
 
+// Narrated pace: pauses for whoever watches the video. PACE=fast removes them.
+// A real test does not need them: Playwright already waits for each element to be ready.
+const fast = process.env.PACE === "fast";
+const isPrivate = process.env.PRIVATE === "1";
+const CAPTION_PAUSE = fast ? 0 : 1200;
+const END_PAUSE = fast ? 0 : 2000;
+
 // Draws a caption over the page so the video makes sense on its own.
-async function caption(page, text, color = "#1f2937") {
+async function caption(page, text, color = "#1f2937", pause = CAPTION_PAUSE) {
   await page.evaluate(
     ([text, color]) => {
       document.getElementById("demo-caption")?.remove();
@@ -17,14 +24,31 @@ async function caption(page, text, color = "#1f2937") {
     },
     [text, color],
   );
-  // This pause is only for whoever watches the video. A real test does not need it:
-  // Playwright already waits for each element to be ready.
-  await page.waitForTimeout(1200);
+  if (pause) await page.waitForTimeout(pause);
+}
+
+// The text of the first visible error message on the page, or "" if there is none.
+async function errorMessage(page, selector) {
+  if (!selector) return "";
+  const alert = page.locator(selector).filter({ visible: true }).first();
+  if (!(await alert.count())) return "";
+  return (await alert.innerText({ timeout: 1_000 }).catch(() => "")).trim();
 }
 
 const test = base.extend({
+  // Where your app shows its errors. Set it in playwright.config.js or with ERROR_SELECTOR.
+  errorSelector: ['[data-test="error"], [role="alert"]', { option: true }],
+
+  // capture("title", options): attaches a screenshot to the report. Does nothing with PRIVATE=1.
+  capture: async ({ page }, use, info) => {
+    await use(async (title, options) => {
+      if (isPrivate) return;
+      await info.attach(title, { body: await page.screenshot(options), contentType: "image/png" });
+    });
+  },
+
   // step("name", action): runs the action as a report step and narrates it in the video.
-  step: async ({ page }, use, info) => {
+  step: async ({ page, errorSelector }, use, info) => {
     let number = 0;
     let current = "";
     await use(async (name, action) => {
@@ -34,15 +58,18 @@ const test = base.extend({
         await action();
       });
     });
+    if (page.isClosed() || page.url() === "about:blank") return;
     if (info.errors.length) {
-      const alert = page.locator('[data-test="error"]');
-      const reason = (await alert.count()) ? `\nThe page says: "${await alert.innerText()}"` : "";
-      await caption(page, `❌ FAILED at step ${current}${reason}`, "#b91c1c");
-      await info.attach("Moment of failure", { body: await page.screenshot(), contentType: "image/png" });
+      const message = await errorMessage(page, errorSelector);
+      const reason = message ? `\nThe page says: "${message}"` : "";
+      // The failure stays on screen long enough to be seen, even at the fast pace.
+      await caption(page, `❌ FAILED at step ${current}${reason}`, "#b91c1c", Math.max(END_PAUSE, 1000));
+      if (!isPrivate) {
+        await info.attach("Moment of failure", { body: await page.screenshot(), contentType: "image/png" });
+      }
     } else {
-      await caption(page, "✅ PASSED: the flow reached the end", "#15803d");
+      await caption(page, "✅ PASSED: the flow reached the end", "#15803d", END_PAUSE);
     }
-    await page.waitForTimeout(2000);
   },
 });
 

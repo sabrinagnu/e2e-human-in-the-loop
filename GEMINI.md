@@ -28,13 +28,16 @@ person using it may not know how to code: explain things in plain language, in t
 
 1. **Agree on the cases with the person before writing code.** Propose a short list that includes at
    least one case that must be rejected, and ask what is missing.
-2. Create `demo/<name>.spec.js` using `step` from `demo/narrator.js`. Follow `demo/checkout.spec.js`.
+2. Create `demo/<name>.spec.js` using `step` and `capture` from `demo/narrator.js`. Follow
+   `demo/checkout.spec.js`. Open pages with relative paths (`page.goto("/")`): the address comes
+   from `BASE_URL`. If the app does not show errors with `role="alert"` or `data-test="error"`, ask
+   the person where they appear and pass it in `ERROR_SELECTOR`.
 3. Find elements the way a person does: `getByRole`, `getByLabel`, `getByPlaceholder`, `getByText`.
 4. Check results with `expect`. Do not use fixed waits: Playwright already waits.
 5. Run the test and look at the screenshots before you call it good.
 6. Confirm that the test **can fail**: change an expected value, see it turn red, then restore it.
-7. Prove that it is stable: run it with `--repeat-each=10`. If it fails even once, find the cause; do not
-   add retries or waits to hide it.
+7. Prove that it is stable: run it with `--repeat-each=10`, which switches to the fast pace. If it
+   fails even once, find the cause; do not add retries or waits to hide it.
 8. Leave the script ready to run **without AI**. The same file must take the same steps every time.
 
 ## Human in the loop

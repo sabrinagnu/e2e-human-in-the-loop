@@ -70,6 +70,22 @@ folder and ask, for example:
 
 The instructions it needs are in [`AGENTS.md`](AGENTS.md).
 
+### Point it at your app
+
+Three settings adapt it without touching the code:
+
+| Setting | What it changes | Example |
+|---|---|---|
+| `BASE_URL` | The site the tests open | `BASE_URL=https://test.my-app.com` |
+| `ERROR_SELECTOR` | Where your app shows its errors, so the video can say why a test failed | `ERROR_SELECTOR=".alert-danger"` |
+| `PACE=fast` | Removes the pauses meant for whoever watches the video | `PACE=fast npm run demo` |
+
+On Mac or Linux, put them before the command: `BASE_URL=https://test.my-app.com npm run demo`.
+On Windows (PowerShell), set them first: `$env:BASE_URL="https://test.my-app.com"`.
+
+By default `ERROR_SELECTOR` finds `[data-test="error"]` and any element with `role="alert"`.
+**Never set `BASE_URL` to production.**
+
 **If you use a web chat** (ChatGPT, Gemini, Claude or another), copy the text in
 [`docs/prompt.md`](docs/prompt.md), fill in the blanks and save the answer in `demo/`.
 
@@ -93,7 +109,8 @@ tokens or waiting.
 | 4. Repeat | No AI | The same steps on every change, on your machine or in CI |
 | 5. Repair | AI + **human** | Only when the app changes or the test fails |
 
-Before you trust a script, prove that it is stable. This runs the same test 10 times:
+Before you trust a script, prove that it is stable. This runs the same test 10 times, without the
+pauses meant for the video:
 
 ```bash
 npm run demo:repeat
@@ -166,7 +183,7 @@ checked in December 2026.
 | Command | What it does |
 |---|---|
 | `npm run demo:watch` | Runs slowly in a visible browser |
-| `npm run demo:repeat` | Runs the passing case 10 times to prove it is stable |
+| `npm run demo:repeat` | Runs the passing case 10 times, at the fast pace, to prove it is stable |
 | `npm run demo` | Runs without a window (*headless*) |
 | `npm run report` | Opens the report with steps, screenshots, video and trace |
 | `npm run record` | Opens the store and writes the script while you click |
@@ -188,8 +205,8 @@ checked in December 2026.
 | Path | What it is |
 |---|---|
 | `demo/checkout.spec.js` | The example test |
-| `demo/narrator.js` | The captions that narrate the video |
-| `playwright.config.js` | Browsers, video, screenshots and trace |
+| `demo/narrator.js` | The captions that narrate the video, and the `step` and `capture` helpers |
+| `playwright.config.js` | Address, browsers, pace, video, screenshots and trace |
 | `AGENTS.md` | Instructions for the AI; `CLAUDE.md` and `GEMINI.md` are generated from it |
 | `docs/prompt.md` | Text to paste into a web chat |
 | `docs/example-review.md` | A complete example, from the request to the decision |

@@ -7,18 +7,16 @@ const CASES = [
 ];
 
 for (const { name, user, shouldFail } of CASES) {
-  test(name, async ({ page, step }, info) => {
+  test(name, async ({ page, step, capture }) => {
     // On your machine the failure shows up in red, which is the point of the demo.
     // In CI that failure is expected: if it ever stops happening, the pipeline says so.
     test.fail(Boolean(shouldFail && process.env.CI), "This version of the store is broken on purpose");
-
-    const capture = async (title, options) =>
-      info.attach(title, { body: await page.screenshot(options), contentType: "image/png" });
 
     await page.goto("/");
 
     await step("Log in", async () => {
       await page.getByPlaceholder("Username").fill(user);
+      // A public practice password. For your own app, read it from an environment variable.
       await page.getByPlaceholder("Password").fill("secret_sauce");
       await page.getByRole("button", { name: "Login" }).click();
       await expect(page.getByText("Products")).toBeVisible();
