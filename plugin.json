@@ -1,6 +1,6 @@
 {
     "name": "e2e-human-in-the-loop",
     "description": "A way to test web applications end to end with any AI while a human makes the call.",
-    "version": "2026.12.0",
+    "version": "2026.12.1",
     "author": "e2e-human-in-the-loop contributors"
 }
