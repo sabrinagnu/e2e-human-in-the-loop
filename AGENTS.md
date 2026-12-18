@@ -16,6 +16,7 @@ person using it may not know how to code: explain things in plain language, in t
 | `npm install` | Installs everything needed |
 | `npm run demo` | Runs the demo without a window |
 | `npm run demo:watch` | Runs the demo in a visible browser |
+| `npm run examples` | Runs the examples for your own app (saved session, data cleanup) |
 | `npx playwright test demo/<file>.spec.js --project=chrome` | Runs a single test file |
 | `npm run report` | Opens the report; it stays up until Ctrl+C |
 
@@ -36,6 +37,10 @@ person using it may not know how to code: explain things in plain language, in t
 7. Prove that it is stable: run it with `--repeat-each=10`, which switches to the fast pace. If it
    fails even once, find the cause; do not add retries or waits to hide it.
 8. Leave the script ready to run **without AI**. The same file must take the same steps every time.
+
+If the app needs a login or the tests create data, follow `docs/your-own-app.md`: a `setup` project
+that saves the session in `playwright/.auth/` (never commit it or attach it) and a fixture that creates
+data with a unique name and deletes it afterwards. Keep one test that logs in for real.
 
 ## Human in the loop
 
@@ -62,6 +67,7 @@ bash scripts/ecosystem-audit.sh
 pytest tests/
 python3 scripts/sync_agent_context.py --check
 npm run demo
+npm run examples
 ```
 
 Commit messages follow `[TAG] scope: Description`, with `ADD`, `FIX`, `REF`, `MOV`, `REM` or `IMP`.

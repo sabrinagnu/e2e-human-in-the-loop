@@ -13,6 +13,7 @@ if (isPrivate) process.env.PLAYWRIGHT_NO_COPY_PROMPT = "1";
 
 const fast = process.env.PACE === "fast";
 const viewport = { width: 1280, height: 800 };
+const examples = { ...devices["Desktop Chrome"], channel: "chrome", viewport, baseURL: "http://app.test" };
 
 module.exports = defineConfig({
   testDir: "./demo",
@@ -35,5 +36,20 @@ module.exports = defineConfig({
   projects: [
     { name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome", viewport } },
     { name: "webkit", use: { ...devices["Desktop Safari"], viewport } },
+
+    // Examples for your own app: see docs/your-own-app.md. They run against a fake app.
+    {
+      name: "setup",
+      testDir: "./examples",
+      testMatch: /.*\.setup\.js/,
+      // Logging in puts a password on the screen: keep no recording of it.
+      use: { ...examples, video: "off", trace: "off", screenshot: "off" },
+    },
+    {
+      name: "examples",
+      testDir: "./examples",
+      dependencies: ["setup"],
+      use: { ...examples, storageState: "playwright/.auth/user.json" },
+    },
   ],
 });

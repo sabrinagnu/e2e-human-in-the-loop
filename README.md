@@ -87,6 +87,9 @@ On Windows (PowerShell), set them first: `$env:BASE_URL="https://test.my-app.com
 By default `ERROR_SELECTOR` finds `[data-test="error"]` and any element with `role="alert"`.
 **Never set `BASE_URL` to production.**
 
+**Need to log in, or your tests create data?** See [Testing your own app](docs/your-own-app.md): log in
+once and reuse the session, and leave no data behind. Its examples run without a server.
+
 **If you use a web chat** (ChatGPT, Gemini, Claude or another), copy the text in
 [`docs/prompt.md`](docs/prompt.md), fill in the blanks and save the answer in `demo/`.
 
@@ -196,6 +199,7 @@ checked in December 2026.
 | `npm run record` | Opens the store and writes the script while you click |
 | `npm run browsers` | Downloads WebKit, the engine behind Safari (once) |
 | `npm run demo:browsers` | Runs the demo in Chrome and WebKit |
+| `npm run examples` | Runs the examples for your own app: saved session and data cleanup |
 
 ## Troubleshooting
 
@@ -216,6 +220,8 @@ checked in December 2026.
 | `demo/narrator.js` | The captions that narrate the video, and the `step` and `capture` helpers |
 | `playwright.config.js` | Address, browsers, pace, video, screenshots and trace |
 | `AGENTS.md` | Instructions for the AI; `CLAUDE.md` and `GEMINI.md` are generated from it |
+| `examples/` | Examples for your own app, against a fake app that needs no server |
+| `docs/your-own-app.md` | How to log in once and leave no data behind |
 | `docs/prompt.md` | Text to paste into a web chat |
 | `docs/example-review.md` | A complete example, from the request to the decision |
 | `docs/review-template.md` | The report to copy into your merge request |

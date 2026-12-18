@@ -38,7 +38,8 @@ test:
   script:
     - pytest tests/ -q
 
-# Runs the whole demo. In CI the second case is expected to fail (see demo/checkout.spec.js).
+# Runs the demo and the examples. In CI the demo's second case is expected to fail
+# (see demo/checkout.spec.js).
 demo:
   stage: test
   image: node:22-bookworm
@@ -46,7 +47,8 @@ demo:
     - npm ci
     - npx playwright install --with-deps chrome
   script:
-    - npm run demo
+    # One run, so the report keeps both.
+    - npx playwright test --project=chrome --project=examples
   # The report holds the video and the trace. In a public project only members can download it.
   artifacts:
     when: always

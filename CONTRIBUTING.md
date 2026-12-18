@@ -17,6 +17,7 @@ bash scripts/install-hooks.sh
 bash scripts/ecosystem-audit.sh
 pip install -r requirements.txt && pytest tests/
 npm run demo
+npm run examples
 ```
 
 `npm run demo` should end with one passed and one failed. That failure is part of the demo.

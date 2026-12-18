@@ -9,7 +9,8 @@
     "demo": "playwright test --project=chrome",
     "demo:watch": "playwright test --project=chrome --headed --workers=1",
     "demo:repeat": "playwright test --project=chrome --grep \"store works\" --repeat-each=10",
-    "demo:browsers": "playwright test",
+    "demo:browsers": "playwright test --project=chrome --project=webkit",
+    "examples": "playwright test --project=examples",
     "browsers": "playwright install webkit",
     "record": "playwright codegen --channel=chrome https://www.saucedemo.com",
     "report": "playwright show-report"
