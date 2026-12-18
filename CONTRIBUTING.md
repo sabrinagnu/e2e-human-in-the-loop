@@ -24,6 +24,8 @@ npm run examples
 
 - Keep it simple: this repository has to make sense to someone who has never written a test.
 - Edit `AGENTS.md`, not `CLAUDE.md` or `GEMINI.md`, and run `python3 scripts/sync_agent_context.py`.
+- If you change the workflow, update the skill in `skills/e2e-human-in-the-loop/` too, and run
+  `claude plugin validate .` if you have Claude Code.
 - Commit messages follow `[TAG] scope: Description`, with `ADD`, `FIX`, `REF`, `MOV`, `REM` or `IMP`.
 - **Say what you verified by hand**, using the [review template](docs/review-template.md).
 - Never include passwords, customer data or recordings of a private system.

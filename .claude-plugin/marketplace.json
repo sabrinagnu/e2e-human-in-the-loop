@@ -1,0 +1,14 @@
+{
+  "name": "e2e-human-in-the-loop",
+  "description": "End-to-end testing for web apps: the AI runs the test and records the evidence, a person decides.",
+  "owner": {
+    "name": "e2e-human-in-the-loop contributors"
+  },
+  "plugins": [
+    {
+      "name": "e2e-human-in-the-loop",
+      "source": "./",
+      "description": "Writes and runs Playwright browser tests with video and screenshots as evidence, and leaves the approval to a person."
+    }
+  ]
+}

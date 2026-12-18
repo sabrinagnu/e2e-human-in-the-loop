@@ -42,6 +42,14 @@ If the app needs a login or the tests create data, follow `docs/your-own-app.md`
 that saves the session in `playwright/.auth/` (never commit it or attach it) and a fixture that creates
 data with a unique name and deletes it afterwards. Keep one test that logs in for real.
 
+## The skill
+
+`skills/e2e-human-in-the-loop/` packages this workflow for an AI working in **another** project; it
+copies `demo/narrator.js` and `demo/private-reporter.js` into that project. When you change how a test
+is created, the helpers, the config or the review template, update the skill and its `references/` in
+the same change, and keep `evals/evals.json` realistic: cases that should trigger the skill and cases
+that should not. `.claude-plugin/` lets Claude Code install this repository as a plugin.
+
 ## Human in the loop
 
 - **You run the tests; a person approves.** Never say something is approved: say which cases passed.
@@ -68,7 +76,9 @@ pytest tests/
 python3 scripts/sync_agent_context.py --check
 npm run demo
 npm run examples
+claude plugin validate .   # if the Claude Code CLI is installed
 ```
 
 Commit messages follow `[TAG] scope: Description`, with `ADD`, `FIX`, `REF`, `MOV`, `REM` or `IMP`.
-For a release, update `VERSION`, `plugin.json`, `package.json` and `CHANGELOG.md`.
+For a release, update `VERSION`, `plugin.json`, `.claude-plugin/plugin.json`, `package.json` and
+`CHANGELOG.md`. A gate in `tests/` fails if their versions disagree.

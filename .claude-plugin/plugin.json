@@ -1,0 +1,19 @@
+{
+  "name": "e2e-human-in-the-loop",
+  "version": "2026.12.1",
+  "description": "A way to test web applications end to end with any AI while a human makes the call.",
+  "author": {
+    "name": "e2e-human-in-the-loop contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "playwright",
+    "end-to-end",
+    "e2e",
+    "browser-testing",
+    "testing",
+    "human-in-the-loop",
+    "evidence",
+    "code-review"
+  ]
+}

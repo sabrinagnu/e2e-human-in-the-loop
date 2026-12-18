@@ -4,6 +4,7 @@
 
 [Run the demo](#run-the-demo) ·
 [Use it on your own app](#use-it-on-your-own-app-with-any-ai) ·
+[Use it as a skill](#use-it-as-a-skill) ·
 [From AI to a deterministic run](#from-ai-to-a-deterministic-run) ·
 [Playwright vs Cypress, Selenium and Puppeteer](#why-playwright)
 
@@ -96,6 +97,33 @@ once and reuse the session, and leave no data behind. Its examples run without a
 We tried that text in December 2026 with Codex (OpenAI) and Antigravity (Google), without giving them
 access to this repository. Both proposed the cases and asked questions before writing code, and both
 tests ran without changes: they passed when they should and failed when they should.
+
+## Use it as a skill
+
+The same workflow comes as a skill, so your AI can use it **inside your own project**, without
+opening this folder. It agrees on the cases with you, refuses production, adds Playwright to your
+project without replacing your settings, records the evidence and fills in only the automated part of
+the review.
+
+**With Claude Code,** add this repository as a plugin marketplace and install the plugin. Type these
+in a Claude Code session, replacing `<this-repo-url>` with the address of this repository:
+
+```text
+/plugin marketplace add <this-repo-url>
+/plugin install e2e-human-in-the-loop@e2e-human-in-the-loop
+```
+
+Then open Claude Code in your project and ask, for example:
+
+> Create an end-to-end test for the login at https://test.my-app.com
+
+The skill is in [`skills/e2e-human-in-the-loop/`](skills/e2e-human-in-the-loop/SKILL.md). It copies
+two small files from [`demo/`](demo) into your project; your project does not depend on this one
+afterwards.
+
+**With another AI,** open it in this folder so it reads [`AGENTS.md`](AGENTS.md), or paste
+[`docs/prompt.md`](docs/prompt.md) into a web chat. If your AI can load skills from a folder, point
+it at `skills/e2e-human-in-the-loop/` inside a copy of this repository.
 
 ## From AI to a deterministic run
 
@@ -225,6 +253,9 @@ checked in December 2026.
 | `docs/prompt.md` | Text to paste into a web chat |
 | `docs/example-review.md` | A complete example, from the request to the decision |
 | `docs/review-template.md` | The report to copy into your merge request |
+| `skills/e2e-human-in-the-loop/` | The skill: the workflow for an AI working in your own project, with its evals |
+| `.claude-plugin/` | Lets Claude Code install this repository as a plugin |
+| `plugin.json` | Name and version for other tools that read plugins |
 | `tests/`, `scripts/`, `.githooks/` | Quality gates for this repository |
 
 ## Contributing
