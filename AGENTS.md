@@ -51,6 +51,8 @@ person using it may not know how to code: explain things in plain language, in t
 - Credentials go in environment variables, never in code or in a commit.
 - Mask personal data in screenshots with `mask`. The video, the trace and the report are not masked:
   warn the person before they share them.
+- On a system with real or personal data, run with `PRIVATE=1`. It keeps less evidence; it does not
+  make the output safe to share. Read errors before you paste them anywhere.
 - Do not publish or send evidence without permission.
 
 ## Before proposing a change

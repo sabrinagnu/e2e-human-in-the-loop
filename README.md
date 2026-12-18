@@ -72,13 +72,14 @@ The instructions it needs are in [`AGENTS.md`](AGENTS.md).
 
 ### Point it at your app
 
-Three settings adapt it without touching the code:
+These settings adapt it without touching the code:
 
 | Setting | What it changes | Example |
 |---|---|---|
 | `BASE_URL` | The site the tests open | `BASE_URL=https://test.my-app.com` |
 | `ERROR_SELECTOR` | Where your app shows its errors, so the video can say why a test failed | `ERROR_SELECTOR=".alert-danger"` |
 | `PACE=fast` | Removes the pauses meant for whoever watches the video | `PACE=fast npm run demo` |
+| `PRIVATE=1` | Keeps less evidence, for private systems ([see below](#before-you-test-your-own-app)) | `PRIVATE=1 npm run demo` |
 
 On Mac or Linux, put them before the command: `BASE_URL=https://test.my-app.com npm run demo`.
 On Windows (PowerShell), set them first: `$env:BASE_URL="https://test.my-app.com"`.
@@ -137,6 +138,12 @@ to look at it.
 - Keep passwords out of the scripts: pass them as environment variables.
 - **Review the evidence before you share it.** The video, the trace and the report can show personal
   data and passwords, even if you masked them in the screenshots.
+- **For a private system, keep less evidence:** `PRIVATE=1 npm run demo` turns off the video, the
+  trace, the screenshots and the HTML report, and deletes the copy of the page Playwright saves when a
+  test fails. You only get the result in the terminal. It is not a guarantee: an error message can
+  still show data from the page, so read it before you paste it anywhere.
+- **In a public pipeline,** anyone can download the job artifacts unless you limit them.
+  [`.gitlab-ci.yml`](.gitlab-ci.yml) limits them to project members with `access: developer`.
 
 ## Why keep a human in the loop?
 
@@ -205,6 +212,7 @@ checked in December 2026.
 | Path | What it is |
 |---|---|
 | `demo/checkout.spec.js` | The example test |
+| `demo/private-reporter.js` | Deletes the copy of the page saved on failure, with `PRIVATE=1` |
 | `demo/narrator.js` | The captions that narrate the video, and the `step` and `capture` helpers |
 | `playwright.config.js` | Address, browsers, pace, video, screenshots and trace |
 | `AGENTS.md` | Instructions for the AI; `CLAUDE.md` and `GEMINI.md` are generated from it |

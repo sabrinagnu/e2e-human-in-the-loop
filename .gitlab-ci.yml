@@ -47,9 +47,11 @@ demo:
     - npx playwright install --with-deps chrome
   script:
     - npm run demo
+  # The report holds the video and the trace. In a public project only members can download it.
   artifacts:
     when: always
     expire_in: 1 week
+    access: developer
     paths:
       - playwright-report/
 

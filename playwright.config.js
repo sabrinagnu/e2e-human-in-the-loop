@@ -18,7 +18,9 @@ module.exports = defineConfig({
   testDir: "./demo",
   timeout: 60_000,
   expect: { timeout: 3_000 },
-  reporter: isPrivate ? [["list"]] : [["list"], ["html", { open: "never" }]],
+  reporter: isPrivate
+    ? [["list"], ["./demo/private-reporter.js"]]
+    : [["list"], ["html", { open: "never" }]],
   use: {
     // Point the tests at another site without touching the code. Never at production.
     baseURL: process.env.BASE_URL || "https://www.saucedemo.com",
